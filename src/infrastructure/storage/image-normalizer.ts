@@ -33,8 +33,8 @@ export async function normalizeImage(
             withoutEnlargement: true,
         })
         .webp({
-            quality: 88,
-            effort: 4,
+            quality: 80,
+            effort: 5,
         })
         .toBuffer({
             resolveWithObject: true,

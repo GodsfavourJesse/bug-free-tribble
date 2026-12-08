@@ -406,6 +406,8 @@ export async function search(
 
         // String filters.
         const stringFilters = {
+            sellerId: optionalString(request.query.sellerId),
+            categorySlug: optionalString(request.query.category),
             q: optionalString(request.query.q),
             make: optionalString(request.query.make),
             model: optionalString(request.query.model),
@@ -419,6 +421,11 @@ export async function search(
             city: optionalString(request.query.city),
         };
 
+        if (stringFilters.sellerId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(stringFilters.sellerId)) {
+            response.status(400).json({ success: false, message: "sellerId must be a valid user ID." });
+            return;
+        }
+
         for (const [key, value] of Object.entries(stringFilters)) {
             if (value !== undefined) {
                 Object.assign(filters, {
@@ -426,6 +433,15 @@ export async function search(
                 });
             }
         }
+
+        const attributes: Record<string, string> = {};
+        for (const [key, value] of Object.entries(request.query)) {
+            if (key.startsWith("attr_") && /^[a-zA-Z][a-zA-Z0-9_]{0,60}$/.test(key.slice(5))) {
+                const attributeValue = optionalString(value);
+                if (attributeValue) attributes[key.slice(5)] = attributeValue;
+            }
+        }
+        if (Object.keys(attributes).length) filters.attributes = attributes;
 
         // Price filters.
         if (minPrice !== undefined) {

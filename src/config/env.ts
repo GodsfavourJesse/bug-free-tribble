@@ -247,7 +247,7 @@ const envSchema = z.object({
         .string()
         .trim()
         .min(1)
-        .default("KARMASS"),
+        .default("EMEVEND"),
 
     // Brevo API key used for transactional email delivery.
     BREVO_API_KEY: z
@@ -361,14 +361,14 @@ const envSchema = z.object({
         .int()
         .positive()
         .max(20_000)
-        .default(4096),
+        .default(1920),
 
     MAX_IMAGE_HEIGHT: z.coerce
         .number()
         .int()
         .positive()
         .max(20_000)
-        .default(4096),
+        .default(1440),
 
     IMAGE_MIN_WIDTH: z.coerce
         .number()

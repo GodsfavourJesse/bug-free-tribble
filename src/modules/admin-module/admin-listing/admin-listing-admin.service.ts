@@ -12,6 +12,7 @@ import { db } from "../../../database/index.ts";
 import {
     listingReports,
     listings,
+    listingCategories,
     users,
 } from "../../../database/schema/index.ts";
 
@@ -59,6 +60,7 @@ export async function listAdminListings(input: {
     const [rows, countRows] = await Promise.all([
         db.select({
             listing: listings,
+            category: { id: listingCategories.id, slug: listingCategories.slug, name: listingCategories.name },
             seller: {
                 id: users.id,
                 email: users.email,
@@ -69,6 +71,7 @@ export async function listAdminListings(input: {
             },
         })
             .from(listings)
+            .innerJoin(listingCategories, eq(listings.categoryId, listingCategories.id))
             .innerJoin(users, eq(users.id, listings.sellerId))
             .where(where)
             .orderBy(desc(listings.createdAt))

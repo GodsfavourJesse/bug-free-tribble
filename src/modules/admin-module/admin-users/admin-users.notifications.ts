@@ -122,7 +122,7 @@ export async function notifyAdminsOfNewRegistration(
                         title: "New user registration",
 
                         message:
-                            `${fullName} (${input.email}) has registered on KARMASS.`,
+                            `${fullName} (${input.email}) has registered on EMEVEND.`,
 
                         data: {
                             event: "USER_REGISTERED",

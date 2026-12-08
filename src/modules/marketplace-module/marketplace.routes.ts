@@ -9,8 +9,13 @@ import marketplaceFavoritesRoutes from "./marketplace-favorites/marketplace-favo
 import marketplaceSavedSearchesRoutes from "./marketplace-saved-searches/saved-searches.routes.ts";
 import { getListingDetails } from "./marketplace-details/marketplace-details.controller.ts";
 import { ensureVisitorIdentity } from "../../middleware/visitor.middleware.ts";
+import { listMarketplaceCategories } from "./marketplace-categories.controller.ts";
+import { getPublicSellerProfile } from "./public-seller.controller.ts";
 
 const router = Router();
+
+router.get("/categories", listMarketplaceCategories);
+router.get("/sellers/:sellerId", getPublicSellerProfile);
 
 /**
  * Public marketplace search.

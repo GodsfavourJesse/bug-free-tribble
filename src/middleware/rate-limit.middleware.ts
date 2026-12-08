@@ -13,7 +13,7 @@ import { env } from "../config/env.ts";
  * Standard response for rate-limit violations.
  *
  * Keep the response structure consistent with the
- * rest of the KARMASS API.
+ * rest of the EMEVEND API.
  */
 interface RateLimitErrorResponse {
     success: false;

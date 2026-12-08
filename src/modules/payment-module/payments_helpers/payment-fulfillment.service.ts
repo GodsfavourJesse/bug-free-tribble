@@ -897,7 +897,7 @@ async function fulfillSuccessfulPayment(
                 title: "Subscription activated",
 
                 message:
-                    "Your KARMASS subscription is now active and your listing credits have been added.",
+                    "Your EMEVEND subscription is now active and your listing credits have been added.",
 
                 data: {
                     paymentId: result.payment.id,

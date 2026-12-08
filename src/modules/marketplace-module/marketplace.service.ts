@@ -20,6 +20,7 @@ import {
     dealerProfiles,
     listingImages,
     listings,
+    listingCategories,
     users,
     vehicleGenerations,
     vehicleMakes,
@@ -246,6 +247,14 @@ implements MarketplaceSearchProvider {
 
         validateFilters(filters);
 
+        const [selectedCategory] = filters.categorySlug
+            ? await db.select({ id: listingCategories.id, slug: listingCategories.slug, name: listingCategories.name, icon: listingCategories.icon })
+                .from(listingCategories)
+                .where(and(eq(listingCategories.slug, filters.categorySlug), eq(listingCategories.active, true)))
+                .limit(1)
+            : [];
+        if (filters.categorySlug && !selectedCategory) throw new Error("Unsupported listing category.");
+
         const now = new Date();
 
         const page =
@@ -286,7 +295,7 @@ implements MarketplaceSearchProvider {
                 "APPROVED",
             ),
 
-            // KARMASS marketplace inventory is currently Nigeria-only.
+            // EMEVEND marketplace inventory is currently Nigeria-only.
             ilike(listings.country, "Nigeria"),
 
             or(
@@ -302,6 +311,18 @@ implements MarketplaceSearchProvider {
                 "ACTIVE",
             ),
         ];
+
+        if (filters.sellerId) {
+            conditions.push(eq(listings.sellerId, filters.sellerId));
+        }
+
+        if (selectedCategory) conditions.push(eq(listings.categoryId, selectedCategory.id));
+
+        for (const [key, value] of Object.entries(filters.attributes ?? {})) {
+            if (/^[a-zA-Z][a-zA-Z0-9_]{0,60}$/.test(key) && value.trim()) {
+                conditions.push(sql`${listings.specifications}->>${key} = ${value.trim().slice(0, 160)}`);
+            }
+        }
 
         /*
          * Featured listings must have an active boost.
@@ -941,12 +962,16 @@ implements MarketplaceSearchProvider {
         const imagesByListing =
             await getMarketplaceImages(listingIds);
 
+        const categoryRows = await db.select({ id: listingCategories.id, slug: listingCategories.slug, name: listingCategories.name, icon: listingCategories.icon }).from(listingCategories);
+        const categoriesById = new Map(categoryRows.map((category) => [category.id, category]));
+
         /*
          * Normalize marketplace response.
          */
         const marketplaceListings = results.map(
             (result) => ({
                 listing: result.listing,
+                category: categoriesById.get(result.listing.categoryId) ?? { id: result.listing.categoryId, slug: "vehicles", name: "Vehicles", icon: "CarFront" },
 
                 make: result.make,
                 model: result.model,

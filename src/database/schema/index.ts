@@ -15,6 +15,7 @@ export * from "./vehicles/vehicle-markets.ts";
 export * from "./vehicles/vehicle-catalog-extensions.ts";
 
 export * from "./listings/listings.ts";
+export * from "./listings/listing-categories.ts";
 export * from "./listings/listing-images.ts";
 export * from "./listings/listing-history.ts";
 export * from "./listings/listing-views.ts";

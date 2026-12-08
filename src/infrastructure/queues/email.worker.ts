@@ -45,7 +45,7 @@ export const emailWorker = new Worker<PasswordResetEmailJob>(
 
 emailWorker.on("ready", () => {
     logger.info(
-        "KARMASS email worker is ready",
+        "EMEVEND email worker is ready",
     );
 });
 

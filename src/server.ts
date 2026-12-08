@@ -92,7 +92,7 @@ async function shutdown(
 
     logger.info(
         { reason },
-        "Shutting down KARMASS API",
+        "Shutting down EMEVEND API",
     );
 
     // Readiness probes should fail while the instance drains.
@@ -245,14 +245,14 @@ async function start(): Promise<void> {
                         port: env.PORT,
                         nodeEnv: env.NODE_ENV,
                     },
-                    "KARMASS API listening",
+                    "EMEVEND API listening",
                 );
             });
         });
     } catch (error) {
         logger.fatal(
             { err: error },
-            "Failed to start KARMASS API",
+            "Failed to start EMEVEND API",
         );
 
         await shutdown("Startup failure", 1);

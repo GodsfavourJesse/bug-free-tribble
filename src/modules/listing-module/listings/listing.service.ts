@@ -25,6 +25,7 @@ import {
     listingHistory,
     listingImages,
     listings,
+    listingCategories,
     vehicleGenerations,
     vehicleMakes,
     vehicleModels,
@@ -95,6 +96,8 @@ interface IdempotencyResponseBody
 
 interface CreateListingInput extends ListingVehicleDetails {
     sellerId: string;
+    categorySlug?: string;
+    productCondition?: string;
     title: string;
     description: string;
     price: number;
@@ -300,6 +303,36 @@ export async function createListing(
      */
     const result = await db.transaction(async (tx) => {
         const now = new Date();
+        const categorySlug = input.categorySlug || "vehicles";
+        const [category] = await tx.select({ id: listingCategories.id, slug: listingCategories.slug, attributes: listingCategories.attributes })
+            .from(listingCategories)
+            .where(and(eq(listingCategories.slug, categorySlug), eq(listingCategories.active, true)))
+            .limit(1);
+        if (!category) {
+            throw new AppError("Choose a supported listing category.", 400, "UNSUPPORTED_LISTING_CATEGORY");
+        }
+        if (category.slug === "vehicles" && (!input.makeName || !input.modelName || !input.year)) {
+            throw new AppError("Vehicle make, model, and year are required.", 400, "VEHICLE_DETAILS_REQUIRED");
+        }
+        if (category.slug !== "vehicles" && !input.productCondition) {
+            throw new AppError("Choose the product condition.", 400, "PRODUCT_CONDITION_REQUIRED");
+        }
+        if (category.slug !== "vehicles") {
+            const values = input.specifications ?? {};
+            const allowed = new Map(category.attributes.map((item) => [item.key, item]));
+            for (const [key, value] of Object.entries(values)) {
+                const definition = allowed.get(key);
+                if (!definition) throw new AppError(`“${key}” is not supported for this category.`, 400, "UNSUPPORTED_PRODUCT_ATTRIBUTE");
+                if (definition.type === "text" && typeof value !== "string") throw new AppError(`${definition.label} must be text.`, 400, "INVALID_PRODUCT_ATTRIBUTE");
+                if (definition.type === "number" && typeof value !== "number") throw new AppError(`${definition.label} must be a number.`, 400, "INVALID_PRODUCT_ATTRIBUTE");
+                if (definition.type === "boolean" && typeof value !== "boolean") throw new AppError(`${definition.label} must be true or false.`, 400, "INVALID_PRODUCT_ATTRIBUTE");
+                if (definition.type === "select" && (typeof value !== "string" || !definition.options?.includes(value))) throw new AppError(`Choose a valid ${definition.label.toLowerCase()}.`, 400, "INVALID_PRODUCT_ATTRIBUTE");
+            }
+            for (const definition of category.attributes) {
+                const optionalPhoneBrand = category.slug === "phones-tablets" && definition.key.toLowerCase() === "brand";
+                if (!optionalPhoneBrand && definition.required && (values[definition.key] === undefined || values[definition.key] === null || values[definition.key] === "")) throw new AppError(`${definition.label} is required.`, 400, "PRODUCT_ATTRIBUTE_REQUIRED");
+            }
+        }
 
         await tx
             .delete(idempotencyRecords)
@@ -437,6 +470,8 @@ export async function createListing(
             .insert(listings)
             .values({
                 sellerId: input.sellerId,
+                categoryId: category.id,
+                productCondition: input.productCondition ?? null,
                 vehicleVariantId: input.vehicleVariantId ?? null,
                 makeName: input.makeName ?? null,
                 modelName: input.modelName ?? null,
@@ -851,29 +886,97 @@ export async function updateListing(
         }
     }
 
-    /*
-     * 3. Build the details object.
-     *
-     * Omitted properties remain unchanged.
-     */
-    const details: ListingDetailsUpdate = {};
+/*
+ * 3. Build the details object.
+ *
+ * Omitted properties remain unchanged.
+ */
+const details: ListingDetailsUpdate = {};
 
-    if (input.vehicleVariantId !== undefined) {
-        details.vehicleVariantId =
-            input.vehicleVariantId;
+if (input.vehicleVariantId !== undefined) {
+    details.vehicleVariantId =
+        input.vehicleVariantId;
+}
+
+    /*
+    * Detect changes to the vehicle's identity.
+    *
+    * Vehicle identity consists of:
+    * - Make
+    * - Model
+    * - Year
+    * - Variant
+    *
+    * If the identity changes without an explicitly supplied
+    * replacement catalogue UUID, detach the old catalogue link.
+    *
+    * This prevents an external or manually entered vehicle
+    * from retaining an unrelated EMEVEND catalogue relationship.
+    */
+
+    const normalizeIdentityText = (
+        value: string | null | undefined,
+    ) => value?.trim() || null;
+
+    const hasTextIdentityChange = (
+        ["makeName", "modelName", "variantName"] as const
+    ).some((field) => {
+        const nextValue = input[field];
+
+        if (nextValue === undefined) {
+            return false;
+        }
+
+        return (
+            normalizeIdentityText(nextValue) !==
+            normalizeIdentityText(listing[field])
+        );
+    });
+
+    const hasYearIdentityChange =
+        input.year !== undefined &&
+        input.year !== listing.year;
+
+    const hasIdentityChange =
+        hasTextIdentityChange ||
+        hasYearIdentityChange;
+
+    if (
+        hasIdentityChange &&
+        input.vehicleVariantId === undefined
+    ) {
+        details.vehicleVariantId = null;
     }
 
+    /*
+    * Copy explicitly supplied vehicle fields.
+    */
     const vehicleFields = [
-        "makeName", "modelName", "year", "generationName", "variantName",
-        "bodyStyle", "fuelType", "transmission", "driveType", "engineCapacity",
-        "horsepower", "exteriorColor", "interiorColor", "seats", "doors",
+        "makeName",
+        "modelName",
+        "year",
+        "generationName",
+        "variantName",
+        "bodyStyle",
+        "fuelType",
+        "transmission",
+        "driveType",
+        "engineCapacity",
+        "horsepower",
+        "exteriorColor",
+        "interiorColor",
+        "seats",
+        "doors",
         "specifications",
     ] as const;
 
     for (const field of vehicleFields) {
         const value = input[field];
+
         if (value !== undefined) {
-            Object.assign(details, { [field]: value });
+            Object.assign(details, {
+                [field]: value,
+            });
         }
     }
 
@@ -1189,6 +1292,51 @@ export async function addListingImage(
         }
 
         throw error;
+    }
+}
+
+export async function deleteFailedListingImage(
+    listingId: string,
+    sellerId: string,
+    imageId: string,
+): Promise<void> {
+    const [record] = await db
+        .select({
+            imageId: listingImages.id,
+            objectKey: listingImages.objectKey,
+            imageCheckStatus: listingImages.imageCheckStatus,
+            listingStatus: listings.status,
+        })
+        .from(listingImages)
+        .innerJoin(listings, eq(listings.id, listingImages.listingId))
+        .where(and(
+            eq(listingImages.id, imageId),
+            eq(listingImages.listingId, listingId),
+            eq(listings.sellerId, sellerId),
+        ))
+        .limit(1);
+
+    if (!record) {
+        throw new AppError("Listing image not found.", 404, "LISTING_IMAGE_NOT_FOUND");
+    }
+
+    if (record.listingStatus !== "DRAFT" && record.listingStatus !== "REJECTED") {
+        throw new AppError("Images can only be removed from an editable listing.", 409, "LISTING_NOT_EDITABLE");
+    }
+
+    if (record.imageCheckStatus !== "FAILED") {
+        throw new AppError("Only images that failed image checks can be removed here.", 409, "LISTING_IMAGE_NOT_FAILED");
+    }
+
+    await db.delete(listingImages).where(and(
+        eq(listingImages.id, imageId),
+        eq(listingImages.listingId, listingId),
+    ));
+
+    try {
+        await getObjectStorage().delete(record.objectKey, { resourceType: "image" });
+    } catch (error) {
+        logger.error({ err: error, listingId, imageId, objectKey: record.objectKey }, "Failed to remove rejected listing image from object storage.");
     }
 }
 
@@ -1728,6 +1876,10 @@ export async function getSellerListings(
         );
     }
 
+    if (options.categorySlug) {
+        conditions.push(eq(listingCategories.slug, options.categorySlug));
+    }
+
     const rows = await db
         .select({
             listing: listings,
@@ -1737,6 +1889,10 @@ export async function getSellerListings(
             vehicleMake: vehicleMakes,
         })
         .from(listings)
+        .innerJoin(
+            listingCategories,
+            eq(listings.categoryId, listingCategories.id),
+        )
         .leftJoin(
             vehicleVariants,
             eq(
@@ -1780,6 +1936,10 @@ export async function getSellerListings(
             count: count(),
         })
         .from(listings)
+        .innerJoin(
+            listingCategories,
+            eq(listings.categoryId, listingCategories.id),
+        )
         .where(
             and(...conditions),
         );
@@ -1900,6 +2060,46 @@ export async function getSellerListingSummary(
         // Separate count for Recently Deleted.
         deleted: summary.DELETED,
     };
+}
+
+export async function getSellerListingCategorySummaries(sellerId: string) {
+    const [categories, grouped] = await Promise.all([
+        db.select({ slug: listingCategories.slug, name: listingCategories.name })
+            .from(listingCategories)
+            .where(eq(listingCategories.active, true))
+            .orderBy(listingCategories.sortOrder, listingCategories.name),
+        db.select({
+            slug: listingCategories.slug,
+            status: listings.status,
+            count: count(),
+        })
+            .from(listings)
+            .innerJoin(listingCategories, eq(listings.categoryId, listingCategories.id))
+            .where(and(eq(listings.sellerId, sellerId), ne(listings.status, "DELETED")))
+            .groupBy(listingCategories.slug, listings.status),
+    ]);
+
+    const summaries = new Map(categories.map((category) => [category.slug, {
+        ...category,
+        total: 0,
+        live: 0,
+        pending: 0,
+        draft: 0,
+        rejected: 0,
+    }]));
+
+    for (const row of grouped) {
+        const summary = summaries.get(row.slug);
+        if (!summary) continue;
+        const rowCount = Number(row.count);
+        summary.total += rowCount;
+        if (row.status === "APPROVED") summary.live += rowCount;
+        if (row.status === "PENDING_REVIEW") summary.pending += rowCount;
+        if (row.status === "DRAFT") summary.draft += rowCount;
+        if (row.status === "REJECTED") summary.rejected += rowCount;
+    }
+
+    return [...summaries.values()];
 }
 
 export async function retrySellerImageAnalysis(

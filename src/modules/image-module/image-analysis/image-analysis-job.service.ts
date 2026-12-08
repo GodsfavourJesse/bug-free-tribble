@@ -18,7 +18,7 @@ const STALE_JOB_TIMEOUT_MS = 10 * 60 * 1000;
 const DEFAULT_PRIORITY = 100;
 const DEFAULT_MAX_ATTEMPTS = 3;
 
-const TERMINAL_IMAGE_FAILURE_REASON = "We couldn't complete the image checks after several attempts, Please try the analysis again or upload the image again. If the problem continues, contact KARMASS support. ";
+const TERMINAL_IMAGE_FAILURE_REASON = "We couldn't complete the image checks after several attempts, Please try the analysis again or upload the image again. If the problem continues, contact EMEVEND support. ";
 
 function mapJob(
     job: typeof imageAnalysisJobs.$inferSelect,

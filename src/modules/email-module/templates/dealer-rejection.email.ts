@@ -44,13 +44,13 @@ export function buildDealerRejectionEmail({
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <meta name="color-scheme" content="light">
             <meta name="supported-color-schemes" content="light">
-            <title>Your KARMASS Dealer Application Update</title>
+            <title>Your EMEVEND Dealer Application Update</title>
         </head>
 
         <body style="margin:0;padding:0;background-color:#f4f5f9;font-family:Arial,Helvetica,sans-serif;color:#252238;">
 
             <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
-                An update regarding your KARMASS dealer application and the next steps available to you.
+                An update regarding your EMEVEND dealer application and the next steps available to you.
             </div>
 
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f5f9;">
@@ -66,7 +66,7 @@ export function buildDealerRejectionEmail({
                                         <tr>
                                             <td>
                                                 <div style="font-size:28px;font-weight:800;letter-spacing:-1.2px;color:#7008E7;">
-                                                    KARMASS<span style="color:#252238;">.</span>
+                                                    EMEVEND<span style="color:#252238;">.</span>
                                                 </div>
                                                 <div style="margin-top:5px;font-size:10px;letter-spacing:1.5px;color:#858399;text-transform:uppercase;">
                                                     Your automotive marketplace
@@ -99,7 +99,7 @@ export function buildDealerRejectionEmail({
                                     </h1>
 
                                     <p style="margin:14px 0 0;font-size:15px;line-height:26px;color:#69657b;">
-                                        Hello ${name}, thank you for your interest in becoming a verified dealer on KARMASS.
+                                        Hello ${name}, thank you for your interest in becoming a verified dealer on EMEVEND.
                                     </p>
                                 </td>
                             </tr>
@@ -186,7 +186,7 @@ export function buildDealerRejectionEmail({
                                     </p>
 
                                     <p style="margin:0 0 25px;font-size:14px;line-height:25px;color:#666176;">
-                                        You can revisit your application details using the button below. If you need further clarification, please contact KARMASS support.
+                                        You can revisit your application details using the button below. If you need further clarification, please contact EMEVEND support.
                                     </p>
 
                                     <!-- CTA BUTTON -->
@@ -201,7 +201,7 @@ export function buildDealerRejectionEmail({
                                     </table>
 
                                     <p style="margin:0 0 28px;font-size:14px;line-height:25px;color:#666176;">
-                                        This decision does not diminish our appreciation for your interest in KARMASS. We encourage you to address the issue identified and follow the application process available to you.
+                                        This decision does not diminish our appreciation for your interest in EMEVEND. We encourage you to address the issue identified and follow the application process available to you.
                                     </p>
 
                                     <p style="margin:0 0 28px;font-size:14px;line-height:24px;color:#555267;">
@@ -216,7 +216,7 @@ export function buildDealerRejectionEmail({
                                 <td style="padding:25px 30px;background-color:#f9f8fc;border-top:1px solid #eeeaf5;">
 
                                     <div style="font-size:18px;font-weight:800;letter-spacing:-.5px;color:#7008E7;">
-                                        KARMASS.
+                                        EMEVEND.
                                     </div>
 
                                     <p style="margin:9px 0 17px;font-size:12px;line-height:21px;color:#858197;">
@@ -230,7 +230,7 @@ export function buildDealerRejectionEmail({
                                     </p>
 
                                     <p style="margin:0;font-size:11px;line-height:18px;color:#9692a5;">
-                                        &copy; ${new Date().getFullYear()} KARMASS. All rights reserved.
+                                        &copy; ${new Date().getFullYear()} EMEVEND. All rights reserved.
                                     </p>
 
                                 </td>

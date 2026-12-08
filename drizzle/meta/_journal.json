@@ -29,6 +29,20 @@
       "when": 1794850000000,
       "tag": "0003_support_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796300000000,
+      "tag": "0004_marketplace_categories",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796744920418,
+      "tag": "0005_swift_smiling_tiger",
+      "breakpoints": true
     }
   ]
 }

@@ -21,6 +21,7 @@ import {
 import {
     vehicleVariants,
 } from "../vehicles/vehicle-variants.ts";
+import { listingCategories } from "./listing-categories.ts";
 
 
 export const listingStatusEnum =
@@ -40,7 +41,7 @@ export const listingStatusEnum =
 
 
 /**
- * Vehicle condition categories used throughout KARMASS.
+ * Vehicle condition categories used throughout EMEVEND.
  *
  * BRAND_NEW:
  * Vehicle has never been used.
@@ -81,6 +82,10 @@ export const listings = pgTable(
                     onDelete: "cascade",
                 },
             ),
+
+        categoryId: uuid("category_id").notNull().references(() => listingCategories.id, { onDelete: "restrict" }),
+
+        productCondition: varchar("product_condition", { length: 40 }),
 
         /**
          * Optional catalogue link. Manual listings do not need a
@@ -137,7 +142,7 @@ export const listings = pgTable(
 
         /** Additional seller-defined key/value specifications. */
         specifications: jsonb("specifications")
-            .$type<Record<string, string | number | boolean | null>>()
+            .$type<Record<string, string | number | boolean | null | string[]>>()
             .notNull()
             .default({}),
 
@@ -347,11 +352,19 @@ export const listings = pgTable(
         vehicleIdentityCheck: check(
             "listings_vehicle_identity_valid",
             sql`
-                ${table.vehicleVariantId} IS NOT NULL
+                (
+                    ${table.vehicleVariantId} IS NULL
+                    AND ${table.makeName} IS NULL
+                    AND ${table.modelName} IS NULL
+                    AND ${table.year} IS NULL
+                )
                 OR (
+                    ${table.vehicleVariantId} IS NOT NULL
+                    OR (
                     NULLIF(BTRIM(${table.makeName}), '') IS NOT NULL
                     AND NULLIF(BTRIM(${table.modelName}), '') IS NOT NULL
                     AND ${table.year} IS NOT NULL
+                    )
                 )
             `,
         ),

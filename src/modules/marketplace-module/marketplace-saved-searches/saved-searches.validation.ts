@@ -99,6 +99,7 @@ function parseFilters(
 
     const stringKeys = [
         "q",
+        "category",
         "make",
         "model",
         "variant",
@@ -136,6 +137,8 @@ function parseFilters(
 
         if (key === "q") {
             filters.q = normalized;
+        } else if (key === "category") {
+            filters.category = normalized;
         } else if (key === "make") {
             filters.make = normalized;
         } else if (key === "model") {
@@ -153,6 +156,20 @@ function parseFilters(
         } else if (key === "city") {
             filters.city = normalized;
         }
+    }
+
+    if (value.attributes !== undefined) {
+        if (!isRecord(value.attributes) || Object.keys(value.attributes).length > 30) {
+            throw new SavedSearchValidationError("attributes must be an object with no more than 30 filters.");
+        }
+        const attributes: Record<string, string> = {};
+        for (const [key, item] of Object.entries(value.attributes)) {
+            if (!/^[a-zA-Z][a-zA-Z0-9_]{0,60}$/.test(key) || typeof item !== "string" || item.length > 160) {
+                throw new SavedSearchValidationError("A category filter is invalid.");
+            }
+            if (item.trim()) attributes[key] = item.trim();
+        }
+        if (Object.keys(attributes).length) filters.attributes = attributes;
     }
 
     // --------------------------------------------------
@@ -484,7 +501,9 @@ export function parseUpdateSavedSearch(
 export function toMarketplaceFilters(
     filters: SavedSearchFilters,
 ): Omit<MarketplaceFilters, "page" | "limit"> {
+    const { category, ...rest } = filters;
     return {
-        ...filters,
+        ...rest,
+        ...(category ? { categorySlug: category } : {}),
     };
 }

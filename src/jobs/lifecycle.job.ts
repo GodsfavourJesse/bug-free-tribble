@@ -82,7 +82,7 @@ async function expireSubscriptions(
                     title:
                         "Subscription expired",
                     message:
-                        "Your KARMASS subscription has expired. Renew to continue adding paid listing credits.",
+                        "Your EMEVEND subscription has expired. Renew to continue adding paid listing credits.",
                     data: {
                         subscriptionId:
                             subscription.id,
@@ -137,7 +137,7 @@ async function expireListings(
                 title:
                     "Listing expired",
                 message:
-                    "Your KARMASS listing is no longer visible in the marketplace.",
+                    "Your EMEVEND listing is no longer visible in the marketplace.",
                 data: {
                     listingId:
                         listing.id,

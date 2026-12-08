@@ -9,6 +9,8 @@ import type {
 
 export interface SavedSearchFilters {
     q?: string;
+    category?: string;
+    attributes?: Record<string, string>;
 
     makeId?: string;
     modelId?: string;
@@ -59,6 +61,8 @@ export interface UpdateSavedSearchInput {
 
 export const allowedFilterKeys = new Set([
     "q",
+    "category",
+    "attributes",
     "makeId",
     "modelId",
     "variantId",

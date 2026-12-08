@@ -8,11 +8,13 @@ import { ZodError } from "zod";
 
 import {
     addListingImage,
+    deleteFailedListingImage,
     createListing,
     deleteListing,
     getListingById,
     getSellerListings,
     getSellerListingSummary,
+    getSellerListingCategorySummaries,
     markListingAsSold,
     reactivateListing,
     restoreListing,
@@ -412,6 +414,30 @@ export async function addImage(
     }
 }
 
+export async function deleteImage(
+    request: Request,
+    response: Response,
+): Promise<void> {
+    if (!request.user) {
+        response.status(401).json({ success: false, message: "Authentication required." });
+        return;
+    }
+
+    const listingId = getRequiredParam(request.params.id);
+    const imageId = getRequiredParam(request.params.imageId);
+    if (!listingId || !imageId) {
+        response.status(400).json({ success: false, message: "Listing id and image id are required." });
+        return;
+    }
+
+    try {
+        await deleteFailedListingImage(listingId, request.user.id, imageId);
+        response.status(200).json({ success: true, message: "Failed image removed." });
+    } catch (error) {
+        sendError(response, error, "Unable to remove listing image.");
+    }
+}
+
 export async function search(
     request: Request,
     response: Response,
@@ -717,6 +743,11 @@ export async function dashboard(
         const includeDeleted =
             status === "DELETED";
 
+        const categoryValue = request.query.category;
+        const categorySlug = typeof categoryValue === "string" && categoryValue.trim()
+            ? categoryValue.trim()
+            : undefined;
+
         // --------------------------------------------------
         // BUILD OPTIONS
         // --------------------------------------------------
@@ -730,6 +761,8 @@ export async function dashboard(
                 ? { status }
                 : {}),
 
+            ...(categorySlug ? { categorySlug } : {}),
+
             includeDeleted,
         };
 
@@ -739,9 +772,14 @@ export async function dashboard(
 
         const [
             summary,
+            categorySummaries,
             listingsResult,
         ] = await Promise.all([
             getSellerListingSummary(
+                request.user.id,
+            ),
+
+            getSellerListingCategorySummaries(
                 request.user.id,
             ),
 
@@ -759,6 +797,7 @@ export async function dashboard(
 
             data: {
                 summary,
+                categorySummaries,
                 ...listingsResult,
             },
         });

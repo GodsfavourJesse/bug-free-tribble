@@ -1,10 +1,12 @@
 import {
     and,
+    asc,
     count,
     desc,
     eq,
     gt,
     isNull,
+    inArray,
     or,
     sql,
 } from "drizzle-orm";
@@ -14,6 +16,8 @@ import { db } from "../../../database/index.ts";
 import {
     dealerProfiles,
     listings,
+    listingCategories,
+    listingImages,
     userPrivacySettings,
     users,
     vehicleGenerations,
@@ -21,6 +25,7 @@ import {
     vehicleModels,
     vehicleVariants,
 } from "../../../database/schema/index.ts";
+import { getObjectStorage } from "../../../infrastructure/storage/object-storage.ts";
 
 
 /**
@@ -233,6 +238,7 @@ export async function getPublicDealerListings(
     );
 
     const conditions = [
+        sql`${listings.categoryId} = (SELECT ${listingCategories.id} FROM ${listingCategories} WHERE ${listingCategories.slug} = 'vehicles')`,
         eq(
             listings.sellerId,
             dealer.userId,
@@ -350,8 +356,40 @@ export async function getPublicDealerListings(
         totalResult?.count ?? 0,
     );
 
+    const listingIds = rows.map((row) => row.id);
+    const imageRows = listingIds.length
+        ? await db
+              .select({
+                  listingId: listingImages.listingId,
+                  objectKey: listingImages.objectKey,
+              })
+              .from(listingImages)
+              .where(inArray(listingImages.listingId, listingIds))
+              .orderBy(asc(listingImages.sortOrder))
+        : [];
+    const storage = getObjectStorage();
+    const imageByListing = new Map<string, string>();
+    for (const image of imageRows) {
+        if (!imageByListing.has(image.listingId)) {
+            imageByListing.set(
+                image.listingId,
+                storage.transformedImageUrl(image.objectKey, {
+                    width: 800,
+                    height: 600,
+                    fit: "limit",
+                    quality: "auto",
+                    format: "webp",
+                }),
+            );
+        }
+    }
+
     return {
-        items: rows,
+        items: rows.map((row) => ({
+            ...row,
+            imageUrl: imageByListing.get(row.id) ?? null,
+            thumbnailUrl: imageByListing.get(row.id) ?? null,
+        })),
         pagination: {
             page,
             limit,

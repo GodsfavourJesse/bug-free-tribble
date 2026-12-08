@@ -11,6 +11,7 @@ import {
 import {
     listingHistory,
     listingImages,
+    listingCategories,
     listings,
     vehicleGenerations,
     vehicleMakes,
@@ -49,6 +50,7 @@ export async function getPendingListings() {
             vehicleGeneration: vehicleGenerations,
             vehicleModel: vehicleModels,
             vehicleMake: vehicleMakes,
+            category: { id: listingCategories.id, slug: listingCategories.slug, name: listingCategories.name },
             seller: {
                 id: users.id,
                 email: users.email,
@@ -66,6 +68,7 @@ export async function getPendingListings() {
                 users.id,
             ),
         )
+        .innerJoin(listingCategories, eq(listings.categoryId, listingCategories.id))
         .leftJoin(
             vehicleVariants,
             eq(
@@ -143,6 +146,7 @@ export async function getModerationListing(
             vehicleGeneration: vehicleGenerations,
             vehicleModel: vehicleModels,
             vehicleMake: vehicleMakes,
+            category: { id: listingCategories.id, slug: listingCategories.slug, name: listingCategories.name },
             seller: {
                 id: users.id,
                 email: users.email,
@@ -160,6 +164,7 @@ export async function getModerationListing(
                 users.id,
             ),
         )
+        .innerJoin(listingCategories, eq(listings.categoryId, listingCategories.id))
         .leftJoin(
             vehicleVariants,
             eq(
@@ -419,7 +424,7 @@ export async function approveListing(
             type: "LISTING_APPROVED",
             title: "Listing approved",
             message:
-                `Your KARMASS listing (ID: ${listingId}) has been approved and is now visible in the marketplace. You can open your dashboard to view the listing.`,
+                `Your EMEVEND listing (ID: ${listingId}) has been approved and is now visible in the marketplace. You can open your dashboard to view the listing.`,
             data: {
                 listingId,
                 event: "LISTING_APPROVED",
@@ -479,7 +484,7 @@ export async function rejectListing(
             type: "LISTING_REJECTED",
             title: "Listing rejected",
             message:
-                `Your KARMASS listing was rejected. Reason: ${reason}`,
+                `Your EMEVEND listing was rejected. Reason: ${reason}`,
             data: {
                 listingId,
                 reason,

@@ -555,7 +555,7 @@ async function recordReconciliationError(input: {
  * ============================================================
  *
  * The original provider request may have succeeded even though
- * KARMASS did not save the provider refund ID.
+ * EMEVEND did not save the provider refund ID.
  *
  * This function searches Paystack records and NEVER submits
  * another refund.
@@ -645,7 +645,7 @@ async function reconcileMissingProviderRefundId(input: {
     }
 
     const expectedMerchantNote =
-        `KARMASS refund request ${refund.id}`;
+        `EMEVEND refund request ${refund.id}`;
 
     const expectedAmountSubunit = toPaystackSubunit(
         refund.amount,
@@ -722,7 +722,7 @@ async function reconcileMissingProviderRefundId(input: {
 
     if (matches.length === 0) {
         const message =
-            "Paystack has not returned a refund matching this KARMASS request's merchant note. The refund remains PROCESSING. Do not submit it again automatically.";
+            "Paystack has not returned a refund matching this EMEVEND request's merchant note. The refund remains PROCESSING. Do not submit it again automatically.";
 
         await recordReconciliationError({
             refundId: input.refundId,
@@ -734,7 +734,7 @@ async function reconcileMissingProviderRefundId(input: {
 
     if (matches.length > 1) {
         const message =
-            "Multiple Paystack refunds match this KARMASS refund request. No refund was selected automatically; manual financial reconciliation is required.";
+            "Multiple Paystack refunds match this EMEVEND refund request. No refund was selected automatically; manual financial reconciliation is required.";
 
         await recordReconciliationError({
             refundId: input.refundId,
@@ -763,7 +763,7 @@ async function reconcileMissingProviderRefundId(input: {
             normalizeCurrency(refund.currency)
     ) {
         const message =
-            "The matching Paystack refund has a different amount or currency from the KARMASS refund request. No automatic reconciliation was performed.";
+            "The matching Paystack refund has a different amount or currency from the EMEVEND refund request. No automatic reconciliation was performed.";
 
         await recordReconciliationError({
             refundId: input.refundId,
@@ -807,7 +807,7 @@ async function reconcileMissingProviderRefundId(input: {
             normalizeCurrency(refund.currency)
     ) {
         const message =
-            "The individual Paystack refund's amount or currency does not match the KARMASS request. Manual reconciliation is required.";
+            "The individual Paystack refund's amount or currency does not match the EMEVEND request. Manual reconciliation is required.";
 
         await recordReconciliationError({
             refundId: input.refundId,
@@ -1258,9 +1258,9 @@ export async function executeOrReconcileRefund(
                 prepared.paymentReference,
             amountSubunit:
                 prepared.amountSubunit,
-            customerNote: "KARMASS refund",
+            customerNote: "EMEVEND refund",
             merchantNote:
-                `KARMASS refund request ${prepared.refundId}`,
+                `EMEVEND refund request ${prepared.refundId}`,
         });
 
         if (

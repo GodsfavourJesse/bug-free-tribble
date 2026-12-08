@@ -119,6 +119,7 @@ export type SellerListingStatus = ListingStatus;
 export interface SellerListingsOptions {
     sellerId: string;
     status?: SellerListingStatus;
+    categorySlug?: string;
     page?: number;
     limit?: number;
     includeDeleted?: boolean;
@@ -169,5 +170,5 @@ export interface ListingVehicleDetails {
     interiorColor?: string | null;
     seats?: number | null;
     doors?: number | null;
-    specifications?: Record<string, string | number | boolean | null>;
+    specifications?: Record<string, string | number | boolean | null | string[]>;
 }

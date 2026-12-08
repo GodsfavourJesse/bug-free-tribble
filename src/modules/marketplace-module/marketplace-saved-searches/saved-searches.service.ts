@@ -36,7 +36,7 @@ function toJsonFilters(
  * Normalize saved-search filters.
  *
  * Handles legacy condition values created before
- * KARMASS introduced the three vehicle categories.
+ * EMEVEND introduced the three vehicle categories.
  */
 function normalizeSavedSearchFilters(
     filters: unknown,

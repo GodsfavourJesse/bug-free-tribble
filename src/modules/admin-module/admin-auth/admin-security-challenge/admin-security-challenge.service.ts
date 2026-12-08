@@ -22,7 +22,7 @@ import {
 import { getAwarenessQuestion, isCorrectAwarenessAnswer, VEHICLE_SILHOUETTE_ASSETS } from "./admin-security-challenge.questions.ts";
 
 /**
- * KARMASS administrator security-awareness challenge.
+ * EMEVEND administrator security-awareness challenge.
  *
  * IMPORTANT:
  * This challenge is an additional security-awareness gate.

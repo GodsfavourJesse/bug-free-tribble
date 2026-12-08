@@ -4,6 +4,7 @@ import {
     addImage,
     create,
     dashboard,
+    deleteImage,
     getById,
     markSold,
     reactivate,
@@ -111,6 +112,13 @@ router.post(
     uploadRateLimiter,
     imageUpload.single("file"),
     addImage,
+);
+
+router.delete(
+    "/:id/images/:imageId",
+    requireAuth,
+    requireCsrfToken,
+    deleteImage,
 );
 
 router.post(

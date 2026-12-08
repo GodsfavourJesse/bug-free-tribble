@@ -29,7 +29,7 @@ import {
 /**
  * VEHICLE MARKETS
  *
- * A market represents a country in which KARMASS
+ * A market represents a country in which EMEVEND
  * supports vehicle catalog availability.
  *
  * Examples:

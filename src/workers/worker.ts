@@ -30,7 +30,7 @@ async function loop(): Promise<void> {
             workerId,
             pollIntervalMs: POLL_INTERVAL_MS,
         },
-        "KARMASS general worker started",
+        "EMEVEND general worker started",
     );
 
     while (running) {
@@ -39,7 +39,7 @@ async function loop(): Promise<void> {
 
     logger.info(
         { workerId },
-        "KARMASS general worker loop stopped",
+        "EMEVEND general worker loop stopped",
     );
 }
 
@@ -54,7 +54,7 @@ async function shutdown(signal: string): Promise<void> {
     shutdownPromise = (async () => {
         logger.info(
             { signal, workerId },
-            "KARMASS worker shutting down",
+            "EMEVEND worker shutting down",
         );
 
         try {
@@ -69,12 +69,12 @@ async function shutdown(signal: string): Promise<void> {
 
             logger.info(
                 { workerId },
-                "KARMASS worker shut down successfully",
+                "EMEVEND worker shut down successfully",
             );
         } catch (error: unknown) {
             logger.error(
                 { err: error, workerId },
-                "KARMASS worker shutdown failed",
+                "EMEVEND worker shutdown failed",
             );
 
             process.exitCode = 1;
@@ -97,7 +97,7 @@ loopPromise = loop();
 void loopPromise.catch(async (error: unknown) => {
     logger.fatal(
         { err: error, workerId },
-        "KARMASS worker stopped unexpectedly",
+        "EMEVEND worker stopped unexpectedly",
     );
 
     await shutdown("Fatal worker error");

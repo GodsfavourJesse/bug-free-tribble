@@ -202,7 +202,7 @@ function buildEmailLayout(input: {
                                         letter-spacing:1px;
                                         color:#ffffff;
                                     ">
-                                        KARMASS
+                                        EMEVEND
                                     </div>
 
                                     <div style="
@@ -247,7 +247,7 @@ function buildEmailLayout(input: {
                                     ">
                                         ${escapeHtml(
                                             input.footer ??
-                                            "Thank you for choosing KARMASS."
+                                            "Thank you for choosing EMEVEND."
                                         )}
                                     </p>
 
@@ -256,7 +256,7 @@ function buildEmailLayout(input: {
                                         font-size:12px;
                                         color:#94A3B8;
                                     ">
-                                        &copy; ${new Date().getFullYear()} KARMASS.
+                                        &copy; ${new Date().getFullYear()} EMEVEND.
                                         All rights reserved.
                                     </p>
                                 </td>
@@ -551,12 +551,12 @@ export async function sendEmailVerificationEmail(
         {
             from: getSender(),
             to: input.email,
-            subject: "Verify your KARMASS account",
+            subject: "Verify your EMEVEND account",
 
             text: [
                 `Hello ${input.firstName},`,
                 "",
-                "Welcome to KARMASS.",
+                "Welcome to EMEVEND.",
                 "",
                 "Please verify your email address to activate your account.",
                 "",
@@ -566,19 +566,19 @@ export async function sendEmailVerificationEmail(
                 "",
                 `This verification request expires in ${env.EMAIL_VERIFICATION_TTL_MINUTES} minutes.`,
                 "",
-                "If you did not create a KARMASS account, you can ignore this email.",
+                "If you did not create a EMEVEND account, you can ignore this email.",
                 "",
-                "KARMASS",
+                "EMEVEND",
             ].join("\n"),
 
             html: buildEmailLayout({
-                title: "Verify your KARMASS account",
+                title: "Verify your EMEVEND account",
                 preheader: "Complete your email verification.",
                 content: `
                     <p>Hello ${escapeHtml(input.firstName)},</p>
 
                     <p style="line-height:1.7;color:#475569;">
-                        Welcome to KARMASS. Please verify your email
+                        Welcome to EMEVEND. Please verify your email
                         address to activate your account.
                     </p>
 
@@ -618,7 +618,7 @@ export async function sendEmailVerificationEmail(
                     </p>
 
                     <p style="font-size:13px;color:#64748B;">
-                        If you did not create a KARMASS account,
+                        If you did not create a EMEVEND account,
                         you can ignore this email.
                     </p>
                 `,
@@ -631,7 +631,7 @@ export async function sendEmailVerificationEmail(
  * New user registration notification for administrators.
  *
  * Sent directly to active administrators whenever a new
- * customer successfully registers on KARMASS.
+ * customer successfully registers on EMEVEND.
  */
 export async function sendNewUserRegistrationEmail(
     input: {
@@ -664,10 +664,10 @@ export async function sendNewUserRegistrationEmail(
         )}`;
 
     const html = buildEmailLayout({
-        title: "A new user has joined KARMASS",
+        title: "A new user has joined EMEVEND",
 
         preheader:
-            `${fullName} has successfully registered on KARMASS.`,
+            `${fullName} has successfully registered on EMEVEND.`,
 
         content: `
             <div style="
@@ -700,7 +700,7 @@ export async function sendNewUserRegistrationEmail(
                 color:#475569;
             ">
                 A new user has successfully created an account
-                on KARMASS. Here are the registration details
+                on EMEVEND. Here are the registration details
                 for your review.
             </p>
 
@@ -759,7 +759,7 @@ export async function sendNewUserRegistrationEmail(
                 color:#475569;
             ">
                 You can view this account, review its information
-                and manage the user from your KARMASS administration
+                and manage the user from your EMEVEND administration
                 dashboard.
             </p>
 
@@ -784,7 +784,7 @@ export async function sendNewUserRegistrationEmail(
     const text = [
         `Hello ${input.firstName},`,
         "",
-        "A new user has successfully registered on KARMASS.",
+        "A new user has successfully registered on EMEVEND.",
         "",
         "NEW USER REGISTRATION",
         "",
@@ -796,7 +796,7 @@ export async function sendNewUserRegistrationEmail(
         "View this user in your administration dashboard:",
         adminUsersUrl,
         "",
-        "KARMASS Administration",
+        "EMEVEND Administration",
     ].join("\n");
 
     await sendMailAndConfirm(
@@ -807,7 +807,7 @@ export async function sendNewUserRegistrationEmail(
             to: input.email,
 
             subject:
-                `New User Registration: ${fullName} | KARMASS`,
+                `New User Registration: ${fullName} | EMEVEND`,
 
             text,
             html,
@@ -839,7 +839,7 @@ export async function sendNotificationEmail(
                 "",
                 input.message,
                 "",
-                "KARMASS",
+                "EMEVEND",
             ].join("\n"),
 
             html: buildEmailLayout({
@@ -881,12 +881,12 @@ export async function sendPasswordResetEmail(
         {
             from: getSender(),
             to: input.email,
-            subject: "Reset your KARMASS password",
+            subject: "Reset your EMEVEND password",
 
             text: [
                 `Hello ${input.firstName},`,
                 "",
-                "We received a request to reset your KARMASS password.",
+                "We received a request to reset your EMEVEND password.",
                 "",
                 `Reset your password here: ${resetUrl}`,
                 "",
@@ -894,17 +894,17 @@ export async function sendPasswordResetEmail(
                 "",
                 "If you did not request a password reset, you can safely ignore this email.",
                 "",
-                "KARMASS",
+                "EMEVEND",
             ].join("\n"),
 
             html: buildEmailLayout({
-                title: "Reset your KARMASS password",
+                title: "Reset your EMEVEND password",
                 preheader: "Use the secure link to reset your password.",
                 content: `
                     <p>Hello ${escapeHtml(input.firstName)},</p>
 
                     <p style="line-height:1.7;color:#475569;">
-                        We received a request to reset your KARMASS password.
+                        We received a request to reset your EMEVEND password.
                     </p>
 
                     ${buildEmailButton(
@@ -984,7 +984,7 @@ export async function sendSubscriptionActivatedEmail(
                 color:#475569;
             ">
                 Great news! Your payment has been successfully verified
-                and your KARMASS subscription is now active.
+                and your EMEVEND subscription is now active.
             </p>
 
             <div style="
@@ -1102,7 +1102,7 @@ export async function sendSubscriptionActivatedEmail(
                 line-height:1.7;
                 color:#64748B;
             ">
-                Thank you for choosing KARMASS. We're glad to have
+                Thank you for choosing EMEVEND. We're glad to have
                 you with us.
             </p>
         `,
@@ -1111,7 +1111,7 @@ export async function sendSubscriptionActivatedEmail(
     const text = [
         `Hello ${input.firstName},`,
         "",
-        "Your payment has been successfully verified and your KARMASS subscription is now active.",
+        "Your payment has been successfully verified and your EMEVEND subscription is now active.",
         "",
         "SUBSCRIPTION DETAILS",
         `Plan: ${input.planName}`,
@@ -1126,9 +1126,9 @@ export async function sendSubscriptionActivatedEmail(
         "",
         `Manage your subscription: ${dashboardUrl}`,
         "",
-        "Thank you for choosing KARMASS.",
+        "Thank you for choosing EMEVEND.",
         "",
-        "KARMASS Team",
+        "EMEVEND Team",
     ].join("\n");
 
     await sendMailAndConfirm(
@@ -1137,7 +1137,7 @@ export async function sendSubscriptionActivatedEmail(
         {
             from: getSender(),
             to: input.email,
-            subject: `Your ${input.planName} Subscription Is Now Active | KARMASS`,
+            subject: `Your ${input.planName} Subscription Is Now Active | EMEVEND`,
             text,
             html,
         },
@@ -1191,7 +1191,7 @@ export async function sendSubscriptionExpiryReminderEmail(
                 line-height:1.8;
                 color:#475569;
             ">
-                This is a friendly reminder that your KARMASS
+                This is a friendly reminder that your EMEVEND
                 subscription is approaching its expiry date.
             </p>
 
@@ -1275,7 +1275,7 @@ export async function sendSubscriptionExpiryReminderEmail(
                 </strong>
                 listing credits recorded for your account.
                 Your available credit balance can be viewed
-                from your KARMASS dashboard.
+                from your EMEVEND dashboard.
             </p>
 
             ${buildEmailButton(
@@ -1298,7 +1298,7 @@ export async function sendSubscriptionExpiryReminderEmail(
     const text = [
         `Hello ${input.firstName},`,
         "",
-        `Your ${input.planName} KARMASS subscription is approaching its expiry date.`,
+        `Your ${input.planName} EMEVEND subscription is approaching its expiry date.`,
         "",
         `Expiry date: ${expiryDate}`,
         "",
@@ -1312,7 +1312,7 @@ export async function sendSubscriptionExpiryReminderEmail(
         "",
         "If you have already renewed, you can disregard this reminder.",
         "",
-        "KARMASS Team",
+        "EMEVEND Team",
     ].join("\n");
 
     await sendMailAndConfirm(
@@ -1321,7 +1321,7 @@ export async function sendSubscriptionExpiryReminderEmail(
         {
             from: getSender(),
             to: input.email,
-            subject: `Your ${input.planName} Subscription Expires Soon | KARMASS`,
+            subject: `Your ${input.planName} Subscription Expires Soon | EMEVEND`,
             text,
             html,
         },
@@ -1358,8 +1358,8 @@ export async function sendDealerDecisionEmail(
     const isApproved = input.decision === "APPROVED";
 
     const subject = isApproved
-        ? "Congratulations! Your KARMASS Dealer Application Has Been Approved"
-        : "An Update on Your KARMASS Dealer Application";
+        ? "Congratulations! Your EMEVEND Dealer Application Has Been Approved"
+        : "An Update on Your EMEVEND Dealer Application";
 
     const html = isApproved
         ? buildDealerApprovalEmail({
@@ -1380,7 +1380,7 @@ export async function sendDealerDecisionEmail(
         ? [
             `Hello ${input.firstName},`,
             "",
-            "Congratulations! Your application to become a verified dealer on KARMASS has been approved.",
+            "Congratulations! Your application to become a verified dealer on EMEVEND has been approved.",
             "",
             `Business name: ${input.companyName}`,
             `Approval date: ${input.reviewDate}`,
@@ -1390,14 +1390,14 @@ export async function sendDealerDecisionEmail(
             "You can access your dealer dashboard here:",
             dashboardUrl,
             "",
-            "Thank you for choosing KARMASS.",
+            "Thank you for choosing EMEVEND.",
             "",
-            "KARMASS Team",
+            "EMEVEND Team",
         ].join("\n")
         : [
             `Hello ${input.firstName},`,
             "",
-            "Thank you for your interest in becoming a verified dealer on KARMASS.",
+            "Thank you for your interest in becoming a verified dealer on EMEVEND.",
             "",
             "Following our review, we are unable to approve your application at this time.",
             "",
@@ -1410,11 +1410,11 @@ export async function sendDealerDecisionEmail(
             "Please review the issue identified and access your application details here:",
             applicationUrl,
             "",
-            "If you require clarification, please contact KARMASS support.",
+            "If you require clarification, please contact EMEVEND support.",
             "",
             "Thank you for your understanding.",
             "",
-            "KARMASS Team",
+            "EMEVEND Team",
         ].join("\n");
 
     await sendMailAndConfirm(
@@ -1488,7 +1488,7 @@ export async function sendAdminBoostPaymentReceivedEmail(
                 color:#475569;
             ">
                 A customer has successfully completed payment
-                for a listing boost on KARMASS.
+                for a listing boost on EMEVEND.
             </p>
 
             <div style="
@@ -1636,7 +1636,7 @@ export async function sendAdminBoostPaymentReceivedEmail(
     const text = [
         `Hello ${input.firstName},`,
         "",
-        "A customer has successfully paid for a KARMASS listing boost.",
+        "A customer has successfully paid for a EMEVEND listing boost.",
         "",
         "PAYMENT DETAILS",
         `Customer: ${input.buyerName}`,
@@ -1650,7 +1650,7 @@ export async function sendAdminBoostPaymentReceivedEmail(
         "",
         `Admin dashboard: ${adminUrl}`,
         "",
-        "KARMASS Team",
+        "EMEVEND Team",
     ].join("\n");
 
     await sendMailAndConfirm(
@@ -1659,7 +1659,7 @@ export async function sendAdminBoostPaymentReceivedEmail(
         {
             from: getSender(),
             to: input.email,
-            subject: `New Listing Boost Payment Received | KARMASS`,
+            subject: `New Listing Boost Payment Received | EMEVEND`,
             text,
             html,
         },
@@ -1687,7 +1687,7 @@ export async function sendBoostExpiryReminderEmail(
     /**
      * IMPORTANT:
      * This assumes the frontend reboost page uses this route.
-     * Change it if your actual KARMASS reboost route differs.
+     * Change it if your actual EMEVEND reboost route differs.
      */
     const reboostUrl =
         `${CLIENT_URL}/dashboard/listings/${encodeURIComponent(input.listingId)}/boost`;
@@ -1716,7 +1716,7 @@ export async function sendBoostExpiryReminderEmail(
                 line-height:1.8;
                 color:#475569;
             ">
-                Your KARMASS listing boost is scheduled to expire
+                Your EMEVEND listing boost is scheduled to expire
                 in approximately 24 hours.
             </p>
 
@@ -1800,7 +1800,7 @@ export async function sendBoostExpiryReminderEmail(
     const text = [
         `Hello ${input.firstName},`,
         "",
-        "Your KARMASS listing boost is scheduled to expire in approximately 24 hours.",
+        "Your EMEVEND listing boost is scheduled to expire in approximately 24 hours.",
         "",
         `Listing: ${input.listingTitle}`,
         `Expiry date: ${expiryDate}`,
@@ -1811,7 +1811,7 @@ export async function sendBoostExpiryReminderEmail(
         "",
         "If you have already purchased another boost, you can disregard this reminder.",
         "",
-        "KARMASS Team",
+        "EMEVEND Team",
     ].join("\n");
 
     await sendMailAndConfirm(
@@ -1820,7 +1820,7 @@ export async function sendBoostExpiryReminderEmail(
         {
             from: getSender(),
             to: input.email,
-            subject: "Your KARMASS Listing Boost Expires Tomorrow",
+            subject: "Your EMEVEND Listing Boost Expires Tomorrow",
             text,
             html,
         },

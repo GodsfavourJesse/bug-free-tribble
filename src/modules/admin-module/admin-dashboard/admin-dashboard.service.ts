@@ -33,7 +33,7 @@ function toNumber(value: unknown): number {
 /**
  * Returns aggregate operational KPIs for the admin dashboard.
  *
- * Revenue counts successful KARMASS payment records only.
+ * Revenue counts successful EMEVEND payment records only.
  * It does not represent accounting profit or net revenue.
  *
  * The dashboard uses a small number of aggregate queries to

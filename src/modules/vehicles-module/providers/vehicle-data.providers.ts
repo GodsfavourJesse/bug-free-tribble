@@ -20,6 +20,26 @@ interface CacheEntry<T> {
     expiresAt: number;
 }
 
+interface AutoDevExampleResponse {
+    data?: string[];
+}
+
+interface AutoDevBulkResult {
+    vin?: string;
+    statusCode?: number;
+    trim?: string | null;
+    trims?: string[];
+}
+
+interface AutoDevBulkResponse {
+    results?: AutoDevBulkResult[];
+}
+
+interface AutoDevVariantResponse {
+    trim?: string | null;
+    trims?: string[];
+}
+
 class VehicleProviderError extends Error {
     constructor(
         message: string,
@@ -28,31 +48,46 @@ class VehicleProviderError extends Error {
         public readonly code?: string,
     ) {
         super(message);
-
         this.name = "VehicleProviderError";
     }
 }
 
-const AUTO_DEV_BASE_URL =
+const AUTO_DEV_V1_BASE_URL =
     "https://auto.dev/api";
+
+const AUTO_DEV_V2_BASE_URL =
+    "https://api.auto.dev";
 
 const CATALOGUE_CACHE_TTL_MS =
     12 * 60 * 60 * 1000;
 
+const VARIANT_CACHE_TTL_MS =
+    7 * 24 * 60 * 60 * 1000;
+
+const EMPTY_VARIANT_CACHE_TTL_MS =
+    60 * 60 * 1000;
+
 const MINIMUM_VEHICLE_YEAR = 1950;
+
+const MAXIMUM_SAMPLE_VINS = 10;
 
 const catalogueCache = new Map<
     string,
     CacheEntry<VehicleCatalogue>
 >();
 
+const variantCache = new Map<
+    string,
+    CacheEntry<ExternalVehicleOption[]>
+>();
+
 const pendingRequests = new Map<
     string,
-    Promise<VehicleCatalogue>
+    Promise<unknown>
 >();
 
 /**
- * Normalize a vehicle name for comparison.
+ * Normalize vehicle names for comparison.
  */
 function normalizeName(value: string): string {
     return value
@@ -64,7 +99,7 @@ function normalizeName(value: string): string {
 }
 
 /**
- * Sort and remove duplicate strings.
+ * Remove duplicates and sort vehicle options.
  */
 function sortOptions(values: string[]): string[] {
     return [
@@ -74,16 +109,14 @@ function sortOptions(values: string[]): string[] {
                 .filter(Boolean),
         ),
     ].sort((a, b) =>
-        a.localeCompare(
-            b,
-            undefined,
-            { numeric: true },
-        ),
+        a.localeCompare(a === b ? b : b, undefined, {
+            numeric: true,
+        }),
     );
 }
 
 /**
- * Validate an object.
+ * Safely convert unknown values into objects.
  */
 function asRecord(
     value: unknown,
@@ -100,10 +133,44 @@ function asRecord(
 }
 
 /**
- * Fetch JSON from Auto.dev.
+ * Extract a useful error message.
+ */
+function getErrorMessage(
+    payload: unknown,
+    fallback: string,
+): string {
+    const record = asRecord(payload);
+    const error = asRecord(record.error);
+
+    if (typeof error.message === "string") {
+        return error.message;
+    }
+
+    if (typeof error.error === "string") {
+        return error.error;
+    }
+
+    if (typeof record.error === "string") {
+        return record.error;
+    }
+
+    if (typeof record.message === "string") {
+        return record.message;
+    }
+
+    return fallback;
+}
+
+/**
+ * Shared Auto.dev HTTP request implementation.
  */
 async function requestAutoDev<T>(
+    baseUrl: string,
     path: string,
+    options: {
+        method?: "GET" | "POST";
+        body?: unknown;
+    } = {},
 ): Promise<T> {
     if (!env.AUTO_DEV_API_KEY) {
         throw new VehicleProviderError(
@@ -121,16 +188,28 @@ async function requestAutoDev<T>(
 
     try {
         const response = await fetch(
-            `${AUTO_DEV_BASE_URL}${path}`,
+            `${baseUrl}${path}`,
             {
-                method: "GET",
+                method: options.method ?? "GET",
 
                 headers: {
                     Accept: "application/json",
 
                     Authorization:
                         `Bearer ${env.AUTO_DEV_API_KEY}`,
+
+                    ...(options.body !== undefined
+                        ? {
+                            "Content-Type": "application/json",
+                        }
+                        : {}),
                 },
+
+                ...(options.body !== undefined
+                    ? {
+                        body: JSON.stringify(options.body),
+                    }
+                    : {}),
 
                 signal: controller.signal,
             },
@@ -152,28 +231,17 @@ async function requestAutoDev<T>(
             );
         }
 
-        const record = asRecord(payload);
-
         if (!response.ok) {
-            const error = asRecord(record.error);
-
-            const message =
-                typeof error.message === "string"
-                    ? error.message
-                    : typeof record.message === "string"
-                        ? record.message
-                        : `Auto.dev returned HTTP ${response.status}.`;
-
-            const code =
-                typeof error.code === "string"
-                    ? error.code
-                    : undefined;
-
             throw new VehicleProviderError(
-                message,
+                getErrorMessage(
+                    payload,
+                    `Auto.dev returned HTTP ${response.status}.`,
+                ),
                 "auto_dev",
                 response.status,
-                code,
+                typeof asRecord(asRecord(payload).error).code === "string"
+                    ? asRecord(asRecord(payload).error).code as string
+                    : undefined,
             );
         }
 
@@ -207,10 +275,36 @@ async function requestAutoDev<T>(
 }
 
 /**
- * Download and normalize the complete make/model catalogue.
+ * Run a request once when multiple callers request
+ * the same resource simultaneously.
+ */
+async function withPendingRequest<T>(
+    key: string,
+    callback: () => Promise<T>,
+): Promise<T> {
+    const existing = pendingRequests.get(key);
+
+    if (existing) {
+        return existing as Promise<T>;
+    }
+
+    const request = callback();
+
+    pendingRequests.set(key, request);
+
+    try {
+        return await request;
+    } finally {
+        pendingRequests.delete(key);
+    }
+}
+
+/**
+ * Download and normalize the Auto.dev make/model catalogue.
  */
 async function fetchVehicleCatalogue(): Promise<VehicleCatalogue> {
     const payload = await requestAutoDev<unknown>(
+        AUTO_DEV_V1_BASE_URL,
         "/models",
     );
 
@@ -219,10 +313,7 @@ async function fetchVehicleCatalogue(): Promise<VehicleCatalogue> {
     const catalogue: VehicleCatalogue = {};
 
     for (const [make, models] of Object.entries(record)) {
-        if (
-            typeof make !== "string" ||
-            !Array.isArray(models)
-        ) {
+        if (!Array.isArray(models)) {
             continue;
         }
 
@@ -251,8 +342,7 @@ async function fetchVehicleCatalogue(): Promise<VehicleCatalogue> {
 }
 
 /**
- * Retrieve the catalogue with caching and
- * protection against simultaneous duplicate requests.
+ * Retrieve the make/model catalogue with caching.
  */
 async function getVehicleCatalogue(): Promise<VehicleCatalogue> {
     const cacheKey = "auto_dev:vehicle_catalogue";
@@ -266,30 +356,230 @@ async function getVehicleCatalogue(): Promise<VehicleCatalogue> {
         return cached.value;
     }
 
-    const pending = pendingRequests.get(cacheKey);
+    return withPendingRequest(
+        cacheKey,
+        async () => {
+            const catalogue = await fetchVehicleCatalogue();
 
-    if (pending) {
-        return pending;
-    }
+            catalogueCache.set(cacheKey, {
+                value: catalogue,
+                expiresAt:
+                    Date.now() + CATALOGUE_CACHE_TTL_MS,
+            });
 
-    const request = fetchVehicleCatalogue();
+            return catalogue;
+        },
+    );
+}
 
-    pendingRequests.set(cacheKey, request);
-
+/**
+ * Extract a VIN from Auto.dev's example VIN URL.
+ */
+function extractVin(value: string): string | null {
     try {
-        const catalogue = await request;
+        const url = new URL(value);
 
-        catalogueCache.set(cacheKey, {
-            value: catalogue,
-            expiresAt:
-                Date.now() + CATALOGUE_CACHE_TTL_MS,
-        });
+        const vin = url.pathname
+            .split("/")
+            .filter(Boolean)
+            .pop();
 
-        return catalogue;
+        if (
+            vin &&
+            /^[A-HJ-NPR-Z0-9]{17}$/i.test(vin)
+        ) {
+            return vin.toUpperCase();
+        }
 
-    } finally {
-        pendingRequests.delete(cacheKey);
+    } catch {
+        // The response may contain a raw VIN instead of a URL.
     }
+
+    const normalized = value.trim().toUpperCase();
+
+    return /^[A-HJ-NPR-Z0-9]{17}$/.test(normalized)
+        ? normalized
+        : null;
+}
+
+/**
+ * Retrieve sample VINs matching the selected vehicle.
+ */
+async function getExampleVins(
+    year: number,
+    make: string,
+    model: string,
+): Promise<string[]> {
+    const query = new URLSearchParams({
+        "vehicle.year": String(year),
+        "vehicle.make": make,
+        "vehicle.model": model,
+        limit: String(MAXIMUM_SAMPLE_VINS),
+    });
+
+    const response = await requestAutoDev<AutoDevExampleResponse>(
+        AUTO_DEV_V2_BASE_URL,
+        `/example?${query.toString()}`,
+    );
+
+    if (!Array.isArray(response.data)) {
+        return [];
+    }
+
+    return [
+        ...new Set(
+            response.data
+                .filter(
+                    (value): value is string =>
+                        typeof value === "string",
+                )
+                .map(extractVin)
+                .filter(
+                    (vin): vin is string =>
+                        vin !== null,
+                ),
+        ),
+    ];
+}
+
+/**
+ * Decode multiple sample VINs in one bulk request.
+ *
+ * Note: Auto.dev still counts successful VIN decodes
+ * against the account's monthly API quota.
+ */
+async function decodeExampleVins(
+    vins: string[],
+): Promise<AutoDevVariantResponse[]> {
+    if (vins.length === 0) {
+        return [];
+    }
+
+    const response = await requestAutoDev<AutoDevBulkResponse>(
+        AUTO_DEV_V2_BASE_URL,
+        "/vin/bulk",
+        {
+            method: "POST",
+            body: {
+                vins,
+            },
+        },
+    );
+
+    if (!Array.isArray(response.results)) {
+        return [];
+    }
+
+    return response.results
+        .filter(
+            (result) =>
+                result.statusCode === 200,
+        )
+        .map((result): AutoDevVariantResponse => ({
+            ...(result.trim !== undefined
+                ? { trim: result.trim }
+                : {}),
+
+            ...(result.trims !== undefined
+                ? { trims: result.trims }
+                : {}),
+        }));
+}
+
+/**
+ * Discover available variants for a vehicle.
+ */
+async function fetchVehicleVariants(
+    year: number,
+    make: string,
+    model: string,
+): Promise<ExternalVehicleOption[]> {
+    const vins = await getExampleVins(
+        year,
+        make,
+        model,
+    );
+
+    if (vins.length === 0) {
+        return [];
+    }
+
+    const decodedVehicles = await decodeExampleVins(vins);
+
+    const variants: string[] = [];
+
+    for (const vehicle of decodedVehicles) {
+        if (
+            typeof vehicle.trim === "string" &&
+            vehicle.trim.trim()
+        ) {
+            variants.push(vehicle.trim);
+        }
+
+        if (Array.isArray(vehicle.trims)) {
+            variants.push(
+                ...vehicle.trims.filter(
+                    (trim): trim is string =>
+                        typeof trim === "string",
+                ),
+            );
+        }
+    }
+
+    return sortOptions(variants).map((value) => ({
+        value,
+        label: value,
+        source: "auto_dev",
+    }));
+}
+
+/**
+ * Retrieve variants with caching and duplicate-request protection.
+ */
+async function getVehicleVariants(
+    year: number,
+    make: string,
+    model: string,
+): Promise<ExternalVehicleOption[]> {
+    const cacheKey = [
+        "auto_dev:variants",
+        year,
+        normalizeName(make),
+        normalizeName(model),
+    ].join(":");
+
+    const cached = variantCache.get(cacheKey);
+
+    if (
+        cached &&
+        cached.expiresAt > Date.now()
+    ) {
+        return cached.value;
+    }
+
+    return withPendingRequest(
+        cacheKey,
+        async () => {
+            const variants = await fetchVehicleVariants(
+                year,
+                make,
+                model,
+            );
+
+            variantCache.set(cacheKey, {
+                value: variants,
+
+                expiresAt:
+                    Date.now() + (
+                        variants.length > 0
+                            ? VARIANT_CACHE_TTL_MS
+                            : EMPTY_VARIANT_CACHE_TTL_MS
+                    ),
+            });
+
+            return variants;
+        },
+    );
 }
 
 /**
@@ -322,9 +612,17 @@ export function getVehicleProviderStatus() {
             capabilities: [
                 "makes",
                 "models",
+                "variants",
+                "trims",
+                "vin-decoding",
+                "vehicle-specifications",
             ],
 
-            cacheDurationHours: 12,
+            cacheDurationHours: {
+                catalogue: 12,
+                variants: 168,
+                emptyVariants: 1,
+            },
         },
 
         karmass: {
@@ -419,18 +717,35 @@ export async function getExternalModels(
 
 /**
  * STEP 4:
- * Variants and trims are entered manually.
- *
- * Auto.dev's general Models endpoint does not
- * provide a year-specific trim catalogue.
+ * Get available variants/trims for a selected vehicle.
  */
 export async function getExternalVehicleOptions(
-    _dimension: "variants" | "trims",
-    _filters: {
+    dimension: "variants" | "trims",
+    filters: {
         year: number;
         make: string;
         model: string;
     },
 ): Promise<ExternalVehicleOption[]> {
-    return [];
+    if (
+        !Number.isInteger(filters.year) ||
+        filters.year < MINIMUM_VEHICLE_YEAR ||
+        !filters.make.trim() ||
+        !filters.model.trim()
+    ) {
+        return [];
+    }
+
+    if (
+        dimension !== "variants" &&
+        dimension !== "trims"
+    ) {
+        return [];
+    }
+
+    return getVehicleVariants(
+        filters.year,
+        filters.make.trim(),
+        filters.model.trim(),
+    );
 }

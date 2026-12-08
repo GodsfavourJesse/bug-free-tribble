@@ -34,7 +34,7 @@ export const ADMIN_SECURITY_QUESTIONS: QuestionDefinition[] = [
         instruction: "Which platform are you attempting to access?",
         type: "multiple-choice",
         options: [
-            { id: "platform_01", label: "KARMASS" },
+            { id: "platform_01", label: "EMEVEND" },
             { id: "platform_02", label: "A banking platform" },
             { id: "platform_03", label: "A social media platform" },
             { id: "platform_04", label: "A gaming platform" },
@@ -44,7 +44,7 @@ export const ADMIN_SECURITY_QUESTIONS: QuestionDefinition[] = [
     {
         stage: 2,
         title: "Platform purpose",
-        instruction: "What is the primary purpose of KARMASS?",
+        instruction: "What is the primary purpose of EMEVEND?",
         type: "multiple-choice",
         options: [
             {

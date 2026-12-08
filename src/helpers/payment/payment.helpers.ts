@@ -27,7 +27,7 @@ export function amountToSubunit(
     currency: string,
 ): number {
     /*
-     * KARMASS currently uses currencies where
+     * EMEVEND currently uses currencies where
      * Paystack expects the amount in the smallest
      * currency unit.
      *

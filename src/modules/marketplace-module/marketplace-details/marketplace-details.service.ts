@@ -14,6 +14,7 @@ import {
     dealerProfiles,
     listingImages,
     listings,
+    listingCategories,
     users,
     vehicleGenerations,
     vehicleMakes,
@@ -37,6 +38,8 @@ export async function getMarketplaceListingDetails(
                 id: listings.id,
                 sellerId: listings.sellerId,
                 vehicleVariantId: listings.vehicleVariantId,
+                categoryId: listings.categoryId,
+                productCondition: listings.productCondition,
 
                 // Manual vehicle identity.
                 makeName: listings.makeName,
@@ -93,6 +96,12 @@ export async function getMarketplaceListingDetails(
                 companyName: dealerProfiles.companyName,
                 verified: dealerProfiles.verified,
                 verifiedAt: dealerProfiles.verifiedAt,
+            },
+
+            category: {
+                id: listingCategories.id,
+                slug: listingCategories.slug,
+                name: listingCategories.name,
             },
 
             make: {
@@ -189,6 +198,8 @@ export async function getMarketplaceListingDetails(
                 users.id,
             ),
         )
+
+        .innerJoin(listingCategories, eq(listings.categoryId, listingCategories.id))
 
         .where(
             and(

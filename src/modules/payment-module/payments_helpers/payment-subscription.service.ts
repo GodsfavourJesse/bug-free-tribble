@@ -166,7 +166,7 @@ async function selectOrCreateSubscriptionPayment(
     >,
 ): Promise<PaymentSelection> {
     const reference = createPaymentReference(
-        "KARMASS-SUB",
+        "EMEVEND-SUB",
     );
 
     const now = new Date();
@@ -740,7 +740,7 @@ async function initializeNewSubscriptionPayment(
                 type: "SUBSCRIPTION_PAYMENT_PENDING",
                 title: "Subscription payment started",
                 message:
-                    "Complete your payment to activate your KARMASS subscription.",
+                    "Complete your payment to activate your EMEVEND subscription.",
                 data: {
                     paymentId: payment.id,
                     reference: payment.reference,

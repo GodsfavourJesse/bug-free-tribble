@@ -222,7 +222,7 @@ app.use(
 | extended: false prevents nested object parsing for form bodies
 | where nested structures are not needed.
 |
-| If existing KARMASS endpoints explicitly depend on nested
+| If existing EMEVEND endpoints explicitly depend on nested
 | URL-encoded objects, preserve that contract before changing it.
 |
 */

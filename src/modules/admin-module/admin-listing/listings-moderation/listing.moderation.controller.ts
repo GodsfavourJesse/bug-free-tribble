@@ -266,7 +266,7 @@ export async function suspend(
                 type: "GENERAL",
                 title: "Listing suspended",
                 message:
-                    "Your KARMASS listing has been suspended and is no longer visible in the marketplace.",
+                    "Your EMEVEND listing has been suspended and is no longer visible in the marketplace.",
                 data: {
                     listingId:
                         request.params.id,

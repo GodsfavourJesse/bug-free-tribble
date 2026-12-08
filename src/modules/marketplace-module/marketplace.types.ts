@@ -55,6 +55,9 @@ export type MarketplaceBodyStyle =
 
 export interface MarketplaceFilters {
     q?: string;
+    sellerId?: string;
+    categorySlug?: string;
+    attributes?: Record<string, string>;
 
     /** External-provider catalogue labels; matched against listing snapshots. */
     make?: string;
@@ -141,6 +144,7 @@ export interface MarketplaceDealer {
 
 export interface MarketplaceSearchItem {
     listing: typeof listings.$inferSelect;
+    category: { id: string; slug: string; name: string; icon: string };
 
     /**
      * Catalogue information is optional.

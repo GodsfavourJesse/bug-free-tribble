@@ -74,7 +74,7 @@ export interface ListingDetailsUpdate {
     interiorColor?: string | null;
     seats?: number | null;
     doors?: number | null;
-    specifications?: Record<string, string | number | boolean | null>;
+    specifications?: Record<string, string | number | boolean | null | string[]>;
     title?: string;
     description?: string;
     price?: number;

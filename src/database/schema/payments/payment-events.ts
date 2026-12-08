@@ -66,7 +66,7 @@ export const paymentEventSignatureStatusEnum = pgEnum(
  *
  * This table is intentionally separate from `payments`.
  *
- * A payment represents a financial transaction in KARMASS.
+ * A payment represents a financial transaction in EMEVEND.
  * A payment event represents a notification or processing attempt
  * concerning that transaction.
  */
@@ -113,7 +113,7 @@ export const paymentEvents = pgTable(
      *
      * This is deliberately not a foreign key because malformed,
      * delayed, or unrelated provider events may reference a
-     * payment that does not exist in KARMASS.
+     * payment that does not exist in EMEVEND.
      */
     paymentReference: varchar("payment_reference", {
       length: 100,

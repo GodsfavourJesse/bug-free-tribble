@@ -41,13 +41,13 @@ export function buildDealerApprovalEmail({
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <meta name="color-scheme" content="light">
             <meta name="supported-color-schemes" content="light">
-            <title>Your KARMASS Dealer Application Has Been Approved</title>
+            <title>Your EMEVEND Dealer Application Has Been Approved</title>
         </head>
 
         <body style="margin:0;padding:0;background-color:#f4f5f9;font-family:Arial,Helvetica,sans-serif;color:#252238;">
 
             <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
-                Congratulations! Your KARMASS verified dealer application has been approved.
+                Congratulations! Your EMEVEND verified dealer application has been approved.
             </div>
 
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f5f9;">
@@ -63,7 +63,7 @@ export function buildDealerApprovalEmail({
                                         <tr>
                                             <td>
                                                 <div style="font-size:28px;font-weight:800;letter-spacing:-1.2px;color:#7008E7;">
-                                                    KARMASS<span style="color:#252238;">.</span>
+                                                    EMEVEND<span style="color:#252238;">.</span>
                                                 </div>
                                                 <div style="margin-top:5px;font-size:10px;letter-spacing:1.5px;color:#858399;text-transform:uppercase;">
                                                     Your automotive marketplace
@@ -96,7 +96,7 @@ export function buildDealerApprovalEmail({
                                     </h1>
 
                                     <p style="margin:14px 0 0;font-size:15px;line-height:26px;color:#69657b;">
-                                        Your application to become a verified dealer on KARMASS has been approved. We are delighted to welcome your business to our automotive marketplace.
+                                        Your application to become a verified dealer on EMEVEND has been approved. We are delighted to welcome your business to our automotive marketplace.
                                     </p>
                                 </td>
                             </tr>
@@ -106,7 +106,7 @@ export function buildDealerApprovalEmail({
                                 <td style="padding:30px 30px 10px;">
 
                                     <p style="margin:0 0 17px;font-size:15px;line-height:26px;color:#555267;">
-                                        Thank you for completing our dealer verification process. Your application has been reviewed, and your business is now eligible for verified dealer access on KARMASS.
+                                        Thank you for completing our dealer verification process. Your application has been reviewed, and your business is now eligible for verified dealer access on EMEVEND.
                                     </p>
 
                                     <!-- STATUS CARD -->
@@ -158,7 +158,7 @@ export function buildDealerApprovalEmail({
                                     </h2>
 
                                     <p style="margin:0 0 13px;font-size:14px;line-height:25px;color:#666176;">
-                                        Sign in to your KARMASS account to access your dealer dashboard and explore the features available to your verified business.
+                                        Sign in to your EMEVEND account to access your dealer dashboard and explore the features available to your verified business.
                                     </p>
 
                                     <p style="margin:0 0 25px;font-size:14px;line-height:25px;color:#666176;">
@@ -177,11 +177,11 @@ export function buildDealerApprovalEmail({
                                     </table>
 
                                     <p style="margin:0 0 28px;font-size:14px;line-height:25px;color:#666176;">
-                                        Thank you for choosing KARMASS. We look forward to supporting your business as you connect with buyers and grow your presence in the automotive marketplace.
+                                        Thank you for choosing EMEVEND. We look forward to supporting your business as you connect with buyers and grow your presence in the automotive marketplace.
                                     </p>
 
                                     <p style="margin:0 0 28px;font-size:14px;line-height:24px;color:#555267;">
-                                        Welcome to the KARMASS dealer community.
+                                        Welcome to the EMEVEND dealer community.
                                     </p>
 
                                 </td>
@@ -192,7 +192,7 @@ export function buildDealerApprovalEmail({
                                 <td style="padding:25px 30px;background-color:#f9f8fc;border-top:1px solid #eeeaf5;">
 
                                     <div style="font-size:18px;font-weight:800;letter-spacing:-.5px;color:#7008E7;">
-                                        KARMASS.
+                                        EMEVEND.
                                     </div>
 
                                     <p style="margin:9px 0 17px;font-size:12px;line-height:21px;color:#858197;">
@@ -206,7 +206,7 @@ export function buildDealerApprovalEmail({
                                     </p>
 
                                     <p style="margin:0;font-size:11px;line-height:18px;color:#9692a5;">
-                                        &copy; ${new Date().getFullYear()} KARMASS. All rights reserved.
+                                        &copy; ${new Date().getFullYear()} EMEVEND. All rights reserved.
                                     </p>
 
                                 </td>

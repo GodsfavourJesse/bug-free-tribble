@@ -357,7 +357,7 @@ async function prepareBoostPayment(
                 purpose: "BOOST",
                 status: "STARTED",
                 reference: createPaymentReference(
-                    "KARMASS-BOOST",
+                    "EMEVEND-BOOST",
                 ),
                 provider: "PAYSTACK",
                 amount,
